@@ -1,5 +1,6 @@
 // Draws the menu from menu.yml. All the rules live in menu.js; this file only builds the page.
 
+import { h, slug } from './dom.js';
 import { buildMenu, INGREDIENTS } from './menu.js';
 import { drawDefs, drawDrink, drawSwatch, drawTemp } from './drawings.js';
 
@@ -16,9 +17,7 @@ main();
 async function main() {
   let source;
   try {
-    const res = await fetch('menu.yml', { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`the server answered ${res.status}`);
-    source = await res.text();
+    source = draft() ?? (await fetchMenu());
   } catch (e) {
     console.error('[menu] could not load menu.yml:', e);
     showNotice(['The menu didn’t load. Check your connection and refresh the page.']);
@@ -47,11 +46,22 @@ async function main() {
   }
   els.menu.replaceChildren(...parts.map((p) => p.el));
   renderTray(parts);
-  els.legend.hidden = menu.stats.out === 0;
+  els.legend.hidden = !els.menu.querySelector('[data-out]');
 
   // Errors never reach the live site (GitHub stops the publish), so this
   // only shows up while previewing locally.
   if (errors.length) showNotice(errors, { prepend: true });
+}
+
+async function fetchMenu() {
+  const res = await fetch('menu.yml', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`the server answered ${res.status}`);
+  return res.text();
+}
+
+// The edit page shows unpublished changes by opening index.html?preview.
+function draft() {
+  return new URLSearchParams(location.search).has('preview') ? sessionStorage.getItem('home-cafe:preview') : null;
 }
 
 function renderMasthead(cafe) {
@@ -141,7 +151,9 @@ function renderChoiceList(group) {
   );
 }
 
-const choiceId = (group) => `choice-${slug(group.id)}`;
+function choiceId(group) {
+  return `choice-${slug(group.id)}`;
+}
 
 // ── Chalk tray: one stick of chalk per section, in that section's color ──
 
@@ -214,21 +226,4 @@ function showNotice(messages, { prepend = false } = {}) {
   if (messages.length === 1 && !prepend) box.replaceChildren(h('p', {}, messages[0]));
   if (prepend) els.menu.prepend(box);
   else els.menu.replaceChildren(box);
-}
-
-/** Tiny element helper: h('p', { class: 'x' }, ['text', child]) */
-function h(tag, attrs = {}, children = []) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v !== null && v !== undefined && v !== false) el.setAttribute(k, v);
-  }
-  for (const child of [].concat(children)) {
-    if (child === null || child === undefined || child === false) continue;
-    el.append(child instanceof Node ? child : document.createTextNode(String(child)));
-  }
-  return el;
-}
-
-function slug(s) {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }

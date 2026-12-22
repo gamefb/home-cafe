@@ -1,10 +1,35 @@
 # Home Cafe menu
 
-A chalkboard-style drinks menu for the home coffee bar. Everything on it comes from one file, [`menu.yml`](menu.yml).
+A chalkboard-style drinks menu for the home coffee bar. Everything on it comes from one file, [`menu.yml`](menu.yml), which you can edit from [a page on the site](#edit-from-the-site).
 
-## Everyday edits
+## Edit from the site
 
-All of these happen in `menu.yml`. Save, commit and push; the live menu updates in about a minute.
+Open [cafe.cwillia.com/edit.html](https://cafe.cwillia.com/edit.html) on your phone or computer and bookmark it. The menu itself doesn't link there.
+
+- **Out today**: tap whatever you've run out of. Tap again when it's back.
+- **Drinks**: change, add, move, hide or delete drinks. The cup is redrawn as you change what's in it.
+- **Choices**: the milks, sweeteners, teas and any other list guests pick from.
+- **Cafe**: the name and tagline.
+
+**Preview** shows the whole menu with your changes. **Publish** saves `menu.yml` to this repository as a commit, and the live menu updates in about a minute. Changes you haven't published stay in that browser until you do.
+
+### Who can change the menu
+
+Only people with write access to this repository. The edit page starts locked, and unlocks with a GitHub token once GitHub confirms the token's account can change this repository. The lock is a courtesy; the real check is GitHub's, which looks at the token on every save. The site has no password or key of its own, so there's nothing in its public files that could let someone in.
+
+The first time you open it in a browser, it walks you through making a token:
+
+1. The link opens GitHub's token page with the name and permission (Contents: Read and write) filled in.
+2. Under **Repository access**, pick **Only select repositories**, then this one.
+3. Generate it and paste it into the edit page.
+
+Treat the token like a password. It's kept in that browser and sent only to GitHub. On a shared device, untick **Stay unlocked in this browser**, or tap **Cafe → Lock this browser** when you're done. The token lasts up to a year; when it runs out, the page asks for a new one. Lost your phone? Delete the token at [github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens) and it stops working straight away.
+
+If you fork or rename the repository, change `menu-repo` near the top of `edit.html`.
+
+## Edit the file
+
+Everything the edit page does, you can also do in `menu.yml` by hand. Save, commit and push; the live menu updates in about a minute.
 
 **Mark something as out**: add it under `out:`. It shows faded on the menu with the same text.
 
@@ -24,7 +49,7 @@ Remove the line when it's back in stock. A latte also fades by itself if every m
         description: Espresso, chocolate and steamed milk.
         temps: [hot, iced]
         cup: mug
-        pour: { chocolate: 0.5, espresso: 1, milk: 2, foam: 0.3 }
+        pour: {chocolate: 0.5, espresso: 1, milk: 2, foam: 0.3}
         options:
           milk: required
 ```
@@ -101,13 +126,20 @@ Print a QR code of the final URL and put it on the bar.
 | Path | What it is |
 |---|---|
 | `menu.yml` | The menu. The only file you normally edit. |
-| `index.html` | Page shell |
+| `index.html` | The menu page |
+| `edit.html` | The edit page |
 | `assets/menu.js` | Menu rules: where choices are listed, out-of-stock fading. Used by the page and the checker. |
 | `assets/app.js` | Draws the menu on the page |
 | `assets/drawings.js` | The chalk drawings of the cups |
+| `assets/edit.js`, `assets/edit.css` | The edit page's forms and look |
+| `assets/menu-file.js` | Changes `menu.yml` without losing comments or layout |
+| `assets/github.js` | Loads `menu.yml` from GitHub and saves it back |
+| `assets/dom.js` | Small helper both pages use to build themselves |
 | `assets/styles.css` | Chalkboard look |
 | `assets/fonts/` | Fredericka the Great and Patrick Hand (SIL Open Font License) |
-| `assets/vendor/js-yaml.js` | YAML reader (MIT License) |
+| `assets/vendor/js-yaml.js` | YAML reader for the menu (MIT License) |
+| `assets/vendor/yaml.js` | YAML reader and writer for the edit page (ISC License) |
 | `scripts/validate.mjs` | The checker |
+| `scripts/menu-file.test.mjs` | Tests for the edit page's file changes (`npm test`) |
 | `docker-compose.yml` | Local preview and checker |
 | `PLAN.md` | Project plan and ideas for later |

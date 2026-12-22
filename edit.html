@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Only this site's own files may run here, and the page may only talk to this site and GitHub. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Edit the menu</title>
+  <meta name="theme-color" content="#5a3d27">
+  <!-- Where Publish saves menu.yml -->
+  <meta name="menu-repo" content="gamefb/home-cafe" data-branch="main">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/patrick-hand.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/edit.css">
+  <script type="module" src="assets/edit.js"></script>
+</head>
+<body class="editing">
+  <div class="frame" aria-hidden="true"></div>
+
+  <div class="board">
+    <header class="edit-head">
+      <h1 class="edit-title chalk-grain">Edit the menu</h1>
+      <a href="./">See the live menu</a>
+    </header>
+    <nav class="tabs" id="tabs" aria-label="What to edit" hidden></nav>
+    <main id="editor"></main>
+  </div>
+
+  <div class="tray actions" id="actions" hidden>
+    <p class="status" id="status" role="status"></p>
+    <button type="button" class="quiet" id="undo">Undo</button>
+    <button type="button" class="quiet" id="preview">Preview</button>
+    <button type="button" class="publish" id="publish">Publish</button>
+  </div>
+
+  <noscript><p class="notice">Editing needs JavaScript turned on.</p></noscript>
+</body>
+</html>

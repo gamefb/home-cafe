@@ -11,7 +11,7 @@ const TEMPS = ['hot', 'iced'];
 export const CUPS = ['demitasse', 'glass', 'cup', 'mug', 'latte', 'tall', 'press', 'teapot'];
 export const INGREDIENTS = ['espresso', 'coffee', 'tea', 'water', 'milk', 'foam', 'chocolate'];
 
-const KNOWN_KEYS = {
+export const KNOWN_KEYS = {
   top: ['cafe', 'out', 'options', 'sections'],
   cafe: ['name', 'tagline'],
   option: ['label', 'choices'],
@@ -263,7 +263,7 @@ function placeChoices(sections, optionOrder) {
 }
 
 /** `cup:` and `pour:` → { cup, pour: [{ name, parts }] }. Mistakes only warn: the drink still shows. */
-function readDrawing(d, temps, where, warnings) {
+export function readDrawing(d, temps, where, warnings) {
   let cup = keyOf(d.cup ?? '');
   if (cup && !CUPS.includes(cup)) {
     warnings.push(`${cap(where)}: cup should be one of ${CUPS.join(', ')} (found "${text(d.cup)}").`);
@@ -273,7 +273,7 @@ function readDrawing(d, temps, where, warnings) {
 
   const pour = [];
   if (d.pour !== undefined && d.pour !== null && !isObject(d.pour)) {
-    warnings.push(`${cap(where)}: pour should look like  { espresso: 1, milk: 2 }`);
+    warnings.push(`${cap(where)}: pour should look like  {espresso: 1, milk: 2}`);
   }
   for (const [k, v] of Object.entries(isObject(d.pour) ? d.pour : {})) {
     const name = keyOf(k);

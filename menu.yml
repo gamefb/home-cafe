@@ -4,6 +4,9 @@
 #  This is the only file you need to edit. Save, commit and push:
 #  GitHub checks it and publishes the site in about a minute.
 #
+#  Rather tap than type? https://cafe.cwillia.com/edit.html edits
+#  this file for you and keeps these notes.
+#
 #  Preview on your computer:  docker compose up  → http://localhost:8080
 #  Check for mistakes:        docker compose run --rm validate
 # ───────────────────────────────────────────────────────────────
@@ -93,19 +96,19 @@ sections:
         description: A double shot, pulled to order.
         temps: [hot]
         cup: demitasse
-        pour: { espresso: 1 }
+        pour: {espresso: 1}
 
       - name: Americano
         description: Espresso lengthened with hot water.
         temps: [hot, iced]
         cup: mug
-        pour: { espresso: 1, water: 2 }
+        pour: {espresso: 1, water: 2}
 
       - name: Cortado
         description: Espresso cut with an equal splash of warm milk.
         temps: [hot]
         cup: glass
-        pour: { espresso: 1, milk: 1 }
+        pour: {espresso: 1, milk: 1}
         options:
           milk: required
 
@@ -113,7 +116,7 @@ sections:
         description: Espresso under a thin layer of velvety milk.
         temps: [hot]
         cup: cup
-        pour: { espresso: 1, milk: 1.5, foam: 0.3 }
+        pour: {espresso: 1, milk: 1.5, foam: 0.3}
         options:
           milk: required
 
@@ -121,7 +124,7 @@ sections:
         description: Espresso, steamed milk and a deep cap of foam.
         temps: [hot]
         cup: cup
-        pour: { espresso: 1, milk: 1, foam: 1 }
+        pour: {espresso: 1, milk: 1, foam: 1}
         options:
           milk: required
 
@@ -129,7 +132,7 @@ sections:
         description: Espresso with plenty of steamed milk and a little foam.
         temps: [hot, iced]
         cup: latte
-        pour: { espresso: 1, milk: 3, foam: 0.4 }
+        pour: {espresso: 1, milk: 3, foam: 0.4}
         options:
           milk: required
 
@@ -140,7 +143,7 @@ sections:
         description: Full-bodied coffee, steeped for four minutes.
         temps: [hot]
         cup: press
-        pour: { coffee: 1 }
+        pour: {coffee: 1}
         options:
           milk: optional
           sweetener: optional
@@ -154,7 +157,7 @@ sections:
         description: Loose leaf, steeped to order.
         temps: [hot]
         cup: teapot
-        pour: { tea: 1 }
+        pour: {tea: 1}
         options:
           milk: optional
 
@@ -162,12 +165,12 @@ sections:
         description: Brewed strong and poured over ice.
         temps: [iced]
         cup: tall
-        pour: { tea: 1 }
+        pour: {tea: 1}
 
       - name: Tea Latte
         description: Tea steeped strong and topped with steamed milk. Earl Grey with vanilla makes a London Fog.
         temps: [hot, iced]
         cup: mug
-        pour: { tea: 1, milk: 1, foam: 0.3 }
+        pour: {tea: 1, milk: 1, foam: 0.3}
         options:
           milk: required

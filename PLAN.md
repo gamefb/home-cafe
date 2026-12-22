@@ -10,7 +10,8 @@ How to edit and publish lives in [README.md](README.md); this file tracks decisi
 | Topic | Decision |
 |---|---|
 | Name | Home Cafe |
-| Editing | One file in the repo: `menu.yml` (no Google Sheet) |
+| Editing | One file in the repo: `menu.yml` (no Google Sheet). `edit.html` edits it from a phone and saves it as a commit; no server |
+| Who can edit | Only people with write access to the repo. The edit page is locked until GitHub accepts their token, and GitHub checks it again on every save |
 | Beans | One coffee; drinks just `need` Coffee, no bean choice |
 | Composition | Options are defined once (`options:`) and offered per section or per drink as `required` / `optional` / `none` |
 | Where choices are listed | Once each. An option required by a whole section stays in that section; the rest go in a last section ("Milk & more") that drinks link to |
@@ -32,6 +33,10 @@ menu.yml ──▶ assets/menu.js (rules) ──▶ assets/app.js + drawings.js 
 
 The page and the checker share `menu.js`, so whatever passes the check is exactly what the page draws.
 
+```
+edit.html ──▶ assets/menu-file.js (changes the text) ──▶ assets/menu.js (same check) ──▶ assets/github.js ──▶ commit to main
+```
+
 ## Status
 
 ### Done
@@ -41,6 +46,7 @@ The page and the checker share `menu.js`, so whatever passes the check is exactl
 - [x] Chalkboard page, phone-first, two columns on wide screens, print style
 - [x] Docker preview + checker (`docker compose up`, `docker compose run --rm validate`)
 - [x] GitHub Actions workflow: check → publish
+- [x] Edit page: out today, drinks, choices, preview, publish
 - [x] Cutaway drawings on shelves, chalk tray navigation, each list of choices written once
 
 ### Next (you)

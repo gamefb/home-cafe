@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Chalkboard menu for the Home Cafe, built from menu.yml",
   "scripts": {
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test scripts/menu-file.test.mjs"
   }
 }
