@@ -245,6 +245,9 @@ body::before {
   align-items: end;
   padding-bottom: 0.2rem;
 }
+/* Room for the iced glass, so nothing on the page moves when it's switched */
+.drink-art[data-both] { min-height: 8.8rem; }
+
 .drink-art::after {
   content: '';
   position: absolute;
@@ -284,6 +287,35 @@ body::before {
   font-size: 1.1rem;
 }
 .temp { white-space: nowrap; }
+
+/* Hot or iced: the one drawn is circled, the other is underlined like a link. */
+button.temp {
+  position: relative;
+  margin: 0;
+  padding: 0.05rem 0.45rem 0.1rem;
+  border: 1.5px solid transparent;
+  border-radius: 48% 52% 55% 45% / 58% 46% 54% 42%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+button.temp:first-child { margin-left: -0.55rem; }
+button.temp::after { /* a bigger target for thumbs */
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.2rem;
+}
+button.temp[aria-pressed='true'] { border-color: var(--ink); }
+button.temp[aria-pressed='false'] span {
+  text-decoration: underline 1px var(--ink);
+  text-underline-offset: 0.2em;
+}
+button.temp:focus-visible {
+  outline: 2px solid var(--chalk);
+  outline-offset: 2px;
+}
 .temp-icon {
   width: 1.05rem;
   height: 1rem;
@@ -500,7 +532,11 @@ a:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  .drink-art[data-switched] .ice { animation: drop 0.4s cubic-bezier(0.3, 0, 0.5, 1.3); }
+  .drink-art[data-switched] .steam { animation: rise 0.5s ease-out; }
 }
+@keyframes drop { from { transform: translateY(-45px); } }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .chalk::before { transition: none; }
 }
@@ -521,7 +557,9 @@ a:focus-visible {
   .menu { display: block; }
   .menu-section + .menu-section { margin-top: 1.5rem; }
   .drinks { grid-template-columns: repeat(6, 1fr); }
-  .drink-art { min-height: 0; }
+  .drink-art, .drink-art[data-both] { min-height: 0; }
+  button.temp, button.temp:first-child { padding: 0; margin: 0; border: 0; }
+  button.temp[aria-pressed='false'] span { text-decoration: none; }
   .drawing { width: 5.5rem; }
   .key, .choice-note { color: #555; }
   .chalk-defs { color: #c4bba8; } /* milk and foam, dark enough for paper */

@@ -2,7 +2,7 @@
 
 import { h, slug } from './dom.js';
 import { buildMenu, INGREDIENTS } from './menu.js';
-import { drawDefs, drawDrink, drawSwatch, drawTemp } from './drawings.js';
+import { drawDefs, drawDrink, drawSwatch, drawTemp, onIce } from './drawings.js';
 
 const els = {
   menu: document.getElementById('menu'),
@@ -104,14 +104,21 @@ function renderKey(drinks) {
 }
 
 function renderDrink(drink) {
+  const both = drink.temps.length > 1;
+  const draw = (temp) => (both ? drawDrink(temp === 'iced' ? onIce(drink.drawing) : drink.drawing, [temp]) : drawDrink(drink.drawing, drink.temps));
+  const art = h('div', { class: 'drink-art', 'data-both': both ? '' : null }, draw(drink.temps[0]));
+  const show = (temp) => {
+    art.toggleAttribute('data-switched', true); // steam and ice only move after a tap
+    art.replaceChildren(draw(temp));
+  };
   return h('li', { class: 'drink', 'data-out': drink.out ? '' : null }, [
-    h('div', { class: 'drink-art' }, drawDrink(drink.drawing, drink.temps)),
+    art,
     h('div', { class: 'drink-text' }, [
       h('h3', { class: 'drink-name' }, [
         drink.name,
         drink.out ? h('span', { class: 'visually-hidden' }, ' (out today)') : null,
       ]),
-      drink.temps.length ? renderTemps(drink.temps) : null,
+      drink.temps.length ? renderTemps(drink, show) : null,
       drink.description ? h('p', { class: 'drink-desc' }, drink.description) : null,
       ...drink.asks.map((g) =>
         h('p', { class: 'ask' }, [
@@ -122,10 +129,19 @@ function renderDrink(drink) {
   ]);
 }
 
-function renderTemps(temps) {
-  return h('p', { class: 'temps' },
-    temps.flatMap((t, i) => [i ? ' or ' : null, h('span', { class: 'temp' }, [drawTemp(t), t])])
+function renderTemps({ name, temps }, show) {
+  if (temps.length < 2) {
+    return h('p', { class: 'temps' }, temps.map((t) => h('span', { class: 'temp' }, [drawTemp(t), t])));
+  }
+  // Hot or iced: tap a word to see the drink that way.
+  const buttons = temps.map((t, i) =>
+    h('button', { type: 'button', class: 'temp', 'aria-pressed': String(i === 0), onclick: (e) => {
+      if (e.currentTarget.getAttribute('aria-pressed') === 'true') return;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+      show(t);
+    } }, [drawTemp(t), h('span', {}, t)])
   );
+  return h('div', { class: 'temps', role: 'group', 'aria-label': `${name}, shown` }, [buttons[0], ' or ', buttons[1]]);
 }
 
 function renderChoices(name, groups) {
@@ -179,15 +195,17 @@ function renderTray(parts) {
     }
   };
 
-  // The section being read crosses a line that slides down the screen as you
-  // scroll, so the short last section gets its turn at the bottom of the page.
+  // The section being read is the last one whose top has passed a line a quarter
+  // of the way down the screen. Near the end of the page the line moves down to
+  // meet the last sections, which can't scroll up that far.
   const follow = () => {
-    const room = document.documentElement.scrollHeight - innerHeight;
-    const line = innerHeight * (0.3 + 0.5 * (room > 0 ? Math.min(1, scrollY / room) : 0));
-    mark(({ el }) => {
-      const box = el.getBoundingClientRect();
-      return box.top <= line && box.bottom > line;
-    });
+    const room = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const slide = Math.min(room, innerHeight * 0.55);
+    const line = innerHeight * 0.25 + (slide ? innerHeight * 0.55 * Math.max(0, 1 - (room - scrollY) / slide) : 0);
+    const tops = parts.map(({ el }) => el.getBoundingClientRect().top);
+    const passed = tops.filter((top) => top <= line);
+    const current = passed.length ? Math.max(...passed) : Math.min(...tops);
+    mark((_, i) => Math.abs(tops[i] - current) < 4); // side by side on wide screens: both
   };
 
   // After a tap, the tapped section stays marked until the guest scrolls again.
@@ -201,12 +219,16 @@ function renderTray(parts) {
       if (!tapped) follow();
     });
   };
-  links.forEach((a, i) =>
-    a.addEventListener('click', () => {
-      tapped = true;
-      mark((p) => p === parts[i]);
-    })
-  );
+  const jumpedTo = (hash) => {
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    const part = parts.find((p) => p.el.contains(target));
+    tapped = Boolean(part);
+    if (part) mark((p) => p === part);
+    else follow();
+    return target;
+  };
+  links.forEach((a) => a.addEventListener('click', () => jumpedTo(a.hash)));
+  addEventListener('hashchange', () => jumpedTo(location.hash)); // "Choose your milk", Back
   for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
     addEventListener(type, () => (tapped = false), { passive: true });
   }
@@ -215,7 +237,7 @@ function renderTray(parts) {
   follow();
 
   // A link straight to a section (…/#tea) has to wait until the menu is drawn.
-  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  if (location.hash) jumpedTo(location.hash)?.scrollIntoView();
 }
 
 function showNotice(messages, { prepend = false } = {}) {

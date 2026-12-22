@@ -25,6 +25,10 @@ export class GitHubFile {
     return this.#token;
   }
 
+  get #signature() {
+    return { name: 'Menu editor', email: `${this.repo.split('/')[0]}@users.noreply.github.com` };
+  }
+
   /** Keep the token in this browser, or only until the tab is closed. */
   remember(token, stay) {
     this.forget();
@@ -49,7 +53,9 @@ export class GitHubFile {
   async save(text, sha, message) {
     const res = await this.#request(`contents/${this.path}`, {
       method: 'PUT',
-      body: JSON.stringify({ message, content: encode(text), sha, branch: this.branch }),
+      // Without this, GitHub signs the commit with the owner's own name and email,
+      // and the history of a public repo is public.
+      body: JSON.stringify({ message, content: encode(text), sha, branch: this.branch, author: this.#signature, committer: this.#signature }),
     });
     const body = await res.json();
     return { text, sha: body.content.sha };
@@ -59,7 +65,7 @@ export class GitHubFile {
   async check(token = this.token) {
     const { permissions } = await (await this.#request('', {}, token)).json();
     if (!permissions?.push) {
-      throw new GitHubError('permission', `That token’s account isn’t allowed to change ${this.repo}.`);
+      throw new GitHubError('permission', 'That token’s account isn’t allowed to change this menu.');
     }
   }
 

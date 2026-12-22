@@ -130,6 +130,12 @@ export function drawDrink({ cup, pour }, temps) {
   ]);
 }
 
+/** The same drink over ice: in a tall glass unless it's already in one, without the hot milk foam. */
+export function onIce({ cup, pour }) {
+  const cold = pour.filter((p) => p.name !== 'foam');
+  return { cup: cup === 'glass' ? cup : 'tall', pour: cold.length ? cold : pour };
+}
+
 /** A swatch for the key: the same texture as in the cups. */
 export function drawSwatch(ingredient) {
   return s('svg', { class: 'swatch', viewBox: '0 0 26 18', 'aria-hidden': 'true', focusable: 'false' }, [
@@ -162,7 +168,7 @@ function layers({ surface, floor }, pour) {
 function iceCubes({ surface }) {
   const cube = (x, y, turn) =>
     s('rect', { x, y, width: 16, height: 16, rx: 2, transform: `rotate(${turn} ${x + 8} ${y + 8})`, fill: 'rgba(42, 53, 48, 0.55)', stroke: 'currentColor', 'stroke-width': 1.8 });
-  return [cube(21, surface - 4, -12), cube(41, surface + 1, 14), cube(28, surface + 17, 24)];
+  return [s('g', { class: 'ice' }, [cube(21, surface - 4, -12), cube(41, surface + 1, 14), cube(28, surface + 17, 24)])];
 }
 
 function steam([x, y]) {

@@ -72,7 +72,7 @@ function lock(problem = '') {
   $('editor').replaceChildren(
     h('div', { class: 'lock' }, [
       h('h2', {}, 'This page is locked'),
-      h('p', {}, `Only people who can change ${github.repo} on GitHub can edit the menu. A token proves that’s you, and you set it up once in each browser you edit from.`),
+      h('p', {}, 'Only people with access to this menu’s GitHub repository can edit it. A token proves that’s you, and you set it up once in each browser you edit from.'),
       ...tokenForm('Unlock', openEditor, problem),
       h('p', {}, h('a', { href: './' }, 'Back to the menu')),
     ])

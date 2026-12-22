@@ -23,6 +23,8 @@ The first time you open it in a browser, it walks you through making a token:
 2. Under **Repository access**, pick **Only select repositories**, then this one.
 3. Generate it and paste it into the edit page.
 
+This repository is public, so its history is too. Edits from the edit page are signed "Menu editor" to keep your name and email out of it. For edits you make on github.com, tick **Keep my email addresses private** at [github.com/settings/emails](https://github.com/settings/emails).
+
 Treat the token like a password. It's kept in that browser and sent only to GitHub, and the edit page refuses to work without HTTPS (keep **Enforce HTTPS** ticked under Settings → Pages). GitHub can't limit a token to one file: this one could change almost anything in this repository, but nothing outside it. On a shared device, untick **Stay unlocked in this browser**, or tap **Cafe → Lock this browser** when you're done. The token lasts up to a year; when it runs out, the page asks for a new one. Lost your phone? Delete the token at [github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens) and it stops working straight away.
 
 If you fork or rename the repository, change `menu-repo` near the top of `edit.html`.
@@ -59,7 +61,7 @@ Remove the line when it's back in stock. A latte also fades by itself if every m
 - Cups: `demitasse`, `glass`, `cup`, `mug`, `latte`, `tall`, `press`, `teapot`
 - Pours: `espresso`, `coffee`, `tea`, `water`, `milk`, `foam`, `chocolate`
 
-Steam and ice come from `temps`. Leave both fields out and the drink gets an empty mug (or a tall glass if it's only iced).
+Steam and ice come from `temps`. A drink that's both is drawn hot, and guests can tap *iced* to see it in a tall glass over ice (without the foam). Leave both fields out and the drink gets an empty mug (or a tall glass if it's only iced).
 
 **Add a new option** (toppings, syrups, an extra shot…): define it once under `options:`, then offer it.
 

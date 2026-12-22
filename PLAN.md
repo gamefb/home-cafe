@@ -11,6 +11,8 @@ How to edit and publish lives in [README.md](README.md); this file tracks decisi
 |---|---|
 | Name | Home Cafe |
 | Editing | One file in the repo: `menu.yml` (no Google Sheet). `edit.html` edits it from a phone and saves it as a commit; no server |
+| Personal info | Never on the site: no names, emails, phone numbers or addresses. Edits made on the edit page are signed "Menu editor", not with the owner's name and email |
+| Hot or iced | Drinks served both ways are drawn hot; tapping "iced" redraws them over ice |
 | Who can edit | Only people with write access to the repo. The edit page is locked until GitHub accepts their token, and GitHub checks it again on every save |
 | Beans | One coffee; drinks just `need` Coffee, no bean choice |
 | Composition | Options are defined once (`options:`) and offered per section or per drink as `required` / `optional` / `none` |
@@ -63,4 +65,3 @@ edit.html ──▶ assets/menu-file.js (changes the text) ──▶ assets/menu
 - A "house favorite" mark on a drink
 - Choices with a short note (e.g. Honey: "local")
 - Photos per drink
-- "Ask for this" button that opens a prefilled text message
