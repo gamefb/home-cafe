@@ -23,9 +23,18 @@ Remove the line when it's back in stock. A latte also fades by itself if every m
       - name: Mocha
         description: Espresso, chocolate and steamed milk.
         temps: [hot, iced]
+        cup: mug
+        pour: { chocolate: 0.5, espresso: 1, milk: 2, foam: 0.3 }
         options:
           milk: required
 ```
+
+**Change a drawing**: `cup` picks the shape and `pour` fills it, bottom to top, in parts (`espresso: 1, milk: 3` is one part espresso to three parts milk).
+
+- Cups: `demitasse`, `glass`, `cup`, `mug`, `latte`, `tall`, `press`, `teapot`
+- Pours: `espresso`, `coffee`, `tea`, `water`, `milk`, `foam`, `chocolate`
+
+Steam and ice come from `temps`. Leave both fields out and the drink gets an empty mug (or a tall glass if it's only iced).
 
 **Add a new option** (toppings, syrups, an extra shot…): define it once under `options:`, then offer it.
 
@@ -45,6 +54,8 @@ Offer it to a whole section:
 ```
 
 …or to one drink (`toppings: optional` under that drink's `options:`). Use `required` when the drink can't be made without picking one, and `none` to turn off a section's option for a single drink.
+
+The page decides where the choices are written, so each list appears once. An option that every drink in one section requires (tea) goes in that section. Everything else goes in the last section, which is named after the first option in the file ("Milk & more"), and drinks that need it link there.
 
 **Hide a drink without deleting it**: add `hidden: true`.
 
@@ -91,8 +102,9 @@ Print a QR code of the final URL and put it on the bar.
 |---|---|
 | `menu.yml` | The menu. The only file you normally edit. |
 | `index.html` | Page shell |
-| `assets/menu.js` | Menu rules: shared options, out-of-stock fading. Used by the page and the checker. |
+| `assets/menu.js` | Menu rules: where choices are listed, out-of-stock fading. Used by the page and the checker. |
 | `assets/app.js` | Draws the menu on the page |
+| `assets/drawings.js` | The chalk drawings of the cups |
 | `assets/styles.css` | Chalkboard look |
 | `assets/fonts/` | Fredericka the Great and Patrick Hand (SIL Open Font License) |
 | `assets/vendor/js-yaml.js` | YAML reader (MIT License) |

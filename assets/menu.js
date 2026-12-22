@@ -7,12 +7,16 @@ import { load } from './vendor/js-yaml.js';
 const LEVELS = ['required', 'optional', 'none'];
 const TEMPS = ['hot', 'iced'];
 
+// What the page knows how to draw (see assets/drawings.js).
+export const CUPS = ['demitasse', 'glass', 'cup', 'mug', 'latte', 'tall', 'press', 'teapot'];
+export const INGREDIENTS = ['espresso', 'coffee', 'tea', 'water', 'milk', 'foam', 'chocolate'];
+
 const KNOWN_KEYS = {
   top: ['cafe', 'out', 'options', 'sections'],
   cafe: ['name', 'tagline'],
   option: ['label', 'choices'],
   section: ['name', 'needs', 'options', 'drinks'],
-  drink: ['name', 'description', 'temps', 'needs', 'options', 'hidden'],
+  drink: ['name', 'description', 'temps', 'cup', 'pour', 'needs', 'options', 'hidden'],
 };
 
 const keyOf = (s) => String(s).trim().toLowerCase();
@@ -162,6 +166,8 @@ export function buildMenu(source) {
         else warnings.push(`${cap(dWhere)}: temps should be hot and/or iced (found "${text(t)}").`);
       }
 
+      const drawing = readDrawing(d, temps, dWhere, warnings);
+
       const levels = { ...secLevels, ...readLevels(d.options, dWhere) };
       const groups = optionOrder
         .filter((id) => levels[id] && levels[id] !== 'none')
@@ -189,7 +195,7 @@ export function buildMenu(source) {
         if (out) outCount += 1;
       }
 
-      drinks.push({ name, description: text(d.description), temps, groups, out, hidden });
+      drinks.push({ name, description: text(d.description), temps, drawing, groups, out, hidden });
     });
 
     sections.push({ name: secName, drinks });
@@ -204,16 +210,87 @@ export function buildMenu(source) {
   }
 
   return {
-    menu: { cafe, sections, stats: { sections: sections.length, drinks: drinkCount, out: outCount } },
+    menu: { cafe, sections, choices: placeChoices(sections, optionOrder), stats: { sections: sections.length, drinks: drinkCount, out: outCount } },
     errors,
     warnings,
   };
 }
 
-/** "hot" → "hot", ["hot","iced"] → "hot or iced" */
-export function describeTemps(temps) {
-  if (temps.includes('hot') && temps.includes('iced')) return 'hot or iced';
-  return temps[0] || '';
+/**
+ * Decide where each option is written, so no list of choices appears twice.
+ *
+ * - An option that every drink in one section requires (tea, in the Tea section)
+ *   is written in that section:                          section.picks
+ * - Everything else is written once, after the drinks:   the returned list
+ *
+ * A drink only mentions an option (drink.asks) when the guest couldn't tell from
+ * the list alone, so "sweetener, for any drink" isn't repeated on every drink.
+ */
+function placeChoices(sections, optionOrder) {
+  const visible = sections
+    .map((section) => ({ section, drinks: section.drinks.filter((d) => !d.hidden) }))
+    .filter((s) => s.drinks.length);
+  for (const { section, drinks } of visible) {
+    section.picks = [];
+    drinks.forEach((d) => (d.asks = []));
+  }
+
+  const has = (id) => (d) => d.groups.some((g) => g.id === id);
+  const list = [];
+  for (const id of optionOrder) {
+    const users = visible.flatMap((s) => s.drinks).filter(has(id));
+    if (!users.length) continue;
+    const group = users[0].groups.find((g) => g.id === id);
+    const levels = new Set(users.map((d) => d.groups.find((g) => g.id === id).required));
+    const homes = visible.filter((s) => s.drinks.some(has(id)));
+    const wholeSections = homes.every((s) => s.drinks.every(has(id)));
+
+    if (wholeSections && homes.length === 1 && !levels.has(false)) {
+      homes[0].section.picks.push(group);
+      continue;
+    }
+
+    let note;
+    if (wholeSections && !levels.has(true)) {
+      note = homes.length === visible.length ? 'for any drink' : `for ${joinAnd(homes.map((s) => s.section.name))} drinks`;
+    } else {
+      note = 'for drinks that mention it';
+      for (const d of users) d.asks.push(d.groups.find((g) => g.id === id));
+    }
+    list.push({ ...group, note });
+  }
+  return list;
+}
+
+/** `cup:` and `pour:` → { cup, pour: [{ name, parts }] }. Mistakes only warn: the drink still shows. */
+function readDrawing(d, temps, where, warnings) {
+  let cup = keyOf(d.cup ?? '');
+  if (cup && !CUPS.includes(cup)) {
+    warnings.push(`${cap(where)}: cup should be one of ${CUPS.join(', ')} (found "${text(d.cup)}").`);
+    cup = '';
+  }
+  if (!cup) cup = temps.length === 1 && temps[0] === 'iced' ? 'tall' : 'mug';
+
+  const pour = [];
+  if (d.pour !== undefined && d.pour !== null && !isObject(d.pour)) {
+    warnings.push(`${cap(where)}: pour should look like  { espresso: 1, milk: 2 }`);
+  }
+  for (const [k, v] of Object.entries(isObject(d.pour) ? d.pour : {})) {
+    const name = keyOf(k);
+    if (!INGREDIENTS.includes(name)) {
+      warnings.push(`${cap(where)}: can't draw "${k}" in pour. Expected one of: ${INGREDIENTS.join(', ')}.`);
+    } else if (typeof v !== 'number' || !(v > 0)) {
+      warnings.push(`${cap(where)}: ${k} in pour should be a number of parts, like 1 or 0.5 (found "${text(v)}").`);
+    } else {
+      pour.push({ name, parts: v });
+    }
+  }
+  return { cup, pour };
+}
+
+/** ["A","B","C"] → "A, B and C" */
+export function joinAnd(names) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
 function checkKeys(obj, allowed, where, warnings) {

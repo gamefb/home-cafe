@@ -13,7 +13,9 @@ How to edit and publish lives in [README.md](README.md); this file tracks decisi
 | Editing | One file in the repo: `menu.yml` (no Google Sheet) |
 | Beans | One coffee; drinks just `need` Coffee, no bean choice |
 | Composition | Options are defined once (`options:`) and offered per section or per drink as `required` / `optional` / `none` |
-| Shared options | Options every drink in a section offers are written once under the section heading |
+| Where choices are listed | Once each. An option required by a whole section stays in that section; the rest go in a last section ("Milk & more") that drinks link to |
+| Drink drawings | Every drink has a chalk cutaway of its cup, drawn from `cup` and `pour` in `menu.yml`, all to one scale |
+| Getting around | A chalk tray along the bottom of the frame, one stick per section in that section's color |
 | Out of stock | Listed under `out:`; drinks and choices fade (half-erased chalk), text unchanged, "(out today)" for screen readers |
 | Required + all out | A drink whose required option has no choices left fades too (a latte with every milk out) |
 | Look | Chalkboard: slate board with chalk dust and smudges, wooden frame, Fredericka the Great + Patrick Hand, a chalk color per section, cup drawn in chalk on load |
@@ -23,7 +25,7 @@ How to edit and publish lives in [README.md](README.md); this file tracks decisi
 ## How it fits together
 
 ```
-menu.yml ──▶ assets/menu.js (rules) ──▶ assets/app.js (draws the board)
+menu.yml ──▶ assets/menu.js (rules) ──▶ assets/app.js + drawings.js (draw the board)
                     │
                     └──▶ scripts/validate.mjs (same rules) ──▶ GitHub Actions: check → publish
 ```
@@ -39,6 +41,7 @@ The page and the checker share `menu.js`, so whatever passes the check is exactl
 - [x] Chalkboard page, phone-first, two columns on wide screens, print style
 - [x] Docker preview + checker (`docker compose up`, `docker compose run --rm validate`)
 - [x] GitHub Actions workflow: check → publish
+- [x] Cutaway drawings on shelves, chalk tray navigation, each list of choices written once
 
 ### Next (you)
 - [ ] `git init`, create a **public** GitHub repo, push to `main`

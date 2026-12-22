@@ -69,6 +69,10 @@ options:
 #   name         required
 #   description  one short line
 #   temps        [hot], [iced] or [hot, iced]
+#   cup          what it's drawn in: demitasse, glass, cup, mug, latte,
+#                tall, press or teapot
+#   pour         what's in the cup, bottom to top, in parts. Can use
+#                espresso, coffee, tea, water, milk, foam, chocolate
 #   needs        things it can't be made without; if one is listed
 #                under `out`, the drink fades
 #   options      option name: required, optional or none
@@ -88,32 +92,44 @@ sections:
       - name: Espresso
         description: A double shot, pulled to order.
         temps: [hot]
+        cup: demitasse
+        pour: { espresso: 1 }
 
       - name: Americano
         description: Espresso lengthened with hot water.
         temps: [hot, iced]
+        cup: mug
+        pour: { espresso: 1, water: 2 }
 
       - name: Cortado
         description: Espresso cut with an equal splash of warm milk.
         temps: [hot]
+        cup: glass
+        pour: { espresso: 1, milk: 1 }
         options:
           milk: required
 
       - name: Flat White
         description: Espresso under a thin layer of velvety milk.
         temps: [hot]
+        cup: cup
+        pour: { espresso: 1, milk: 1.5, foam: 0.3 }
         options:
           milk: required
 
       - name: Cappuccino
         description: Espresso, steamed milk and a deep cap of foam.
         temps: [hot]
+        cup: cup
+        pour: { espresso: 1, milk: 1, foam: 1 }
         options:
           milk: required
 
       - name: Latte
         description: Espresso with plenty of steamed milk and a little foam.
         temps: [hot, iced]
+        cup: latte
+        pour: { espresso: 1, milk: 3, foam: 0.4 }
         options:
           milk: required
 
@@ -123,6 +139,8 @@ sections:
       - name: French Press
         description: Full-bodied coffee, steeped for four minutes.
         temps: [hot]
+        cup: press
+        pour: { coffee: 1 }
         options:
           milk: optional
           sweetener: optional
@@ -135,15 +153,21 @@ sections:
       - name: Pot of Tea
         description: Loose leaf, steeped to order.
         temps: [hot]
+        cup: teapot
+        pour: { tea: 1 }
         options:
           milk: optional
 
       - name: Iced Tea
         description: Brewed strong and poured over ice.
         temps: [iced]
+        cup: tall
+        pour: { tea: 1 }
 
       - name: Tea Latte
         description: Tea steeped strong and topped with steamed milk. Earl Grey with vanilla makes a London Fog.
         temps: [hot, iced]
+        cup: mug
+        pour: { tea: 1, milk: 1, foam: 0.3 }
         options:
           milk: required
