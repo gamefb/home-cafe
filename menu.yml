@@ -151,6 +151,7 @@ sections:
       - name: Drip Coffee
         description: Basic Coffee
         temps: [hot, iced]
+        pour: {coffee: 1}
         options:
           milk: optional
           sweetener: optional
