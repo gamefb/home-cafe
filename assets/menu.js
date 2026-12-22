@@ -198,7 +198,7 @@ export function buildMenu(source) {
       drinks.push({ name, description: text(d.description), temps, drawing, groups, out, hidden });
     });
 
-    sections.push({ name: secName, drinks });
+    sections.push({ name: secName, offers: secLevels, drinks });
   });
 
   if (!sections.length) errors.push('The menu has no sections yet. Add one under sections:.');
@@ -225,6 +225,8 @@ export function buildMenu(source) {
  *
  * A drink only mentions an option (drink.asks) when the guest couldn't tell from
  * the list alone, so "sweetener, for any drink" isn't repeated on every drink.
+ * When a section offers an option to all its drinks and a few drinks elsewhere have
+ * it too, the list names the section and only those few mention it.
  */
 function placeChoices(sections, optionOrder) {
   const visible = sections
@@ -254,8 +256,14 @@ function placeChoices(sections, optionOrder) {
     if (wholeSections && !levels.has(true)) {
       note = homes.length === visible.length ? 'for any drink' : `for ${joinAnd(homes.map((s) => s.section.name))} drinks`;
     } else {
-      note = 'for drinks that mention it';
-      for (const d of users) d.asks.push(d.groups.find((g) => g.id === id));
+      const optional = (d) => d.groups.some((g) => g.id === id && !g.required);
+      const covered = homes.filter((s) => s.section.offers[id] === 'optional' && s.drinks.every(optional));
+      note = covered.length
+        ? `for ${joinAnd(covered.map((s) => s.section.name))} drinks and any that mention it`
+        : 'for drinks that mention it';
+      for (const d of users) {
+        if (!covered.some((s) => s.drinks.includes(d))) d.asks.push(d.groups.find((g) => g.id === id));
+      }
     }
     list.push({ ...group, note });
   }

@@ -140,6 +140,6 @@ Print a QR code of the final URL and put it on the bar.
 | `assets/vendor/js-yaml.js` | YAML reader for the menu (MIT License) |
 | `assets/vendor/yaml.js` | YAML reader and writer for the edit page (ISC License) |
 | `scripts/validate.mjs` | The checker |
-| `scripts/menu-file.test.mjs` | Tests for the edit page's file changes (`npm test`) |
+| `scripts/*.test.mjs` | Tests for the menu rules and the edit page's file changes (`npm test`) |
 | `docker-compose.yml` | Local preview and checker |
 | `PLAN.md` | Project plan and ideas for later |
