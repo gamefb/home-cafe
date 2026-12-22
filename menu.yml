@@ -148,6 +148,14 @@ sections:
           milk: optional
           sweetener: optional
 
+      - name: Drip Coffee
+        description: Basic Coffee
+        temps: [hot, iced]
+        options:
+          milk: optional
+          sweetener: optional
+          extras: optional
+
   - name: Tea
     options:
       tea: required
