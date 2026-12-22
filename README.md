@@ -23,7 +23,7 @@ The first time you open it in a browser, it walks you through making a token:
 2. Under **Repository access**, pick **Only select repositories**, then this one.
 3. Generate it and paste it into the edit page.
 
-Treat the token like a password. It's kept in that browser and sent only to GitHub. On a shared device, untick **Stay unlocked in this browser**, or tap **Cafe → Lock this browser** when you're done. The token lasts up to a year; when it runs out, the page asks for a new one. Lost your phone? Delete the token at [github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens) and it stops working straight away.
+Treat the token like a password. It's kept in that browser and sent only to GitHub, and the edit page refuses to work without HTTPS (keep **Enforce HTTPS** ticked under Settings → Pages). GitHub can't limit a token to one file: this one could change almost anything in this repository, but nothing outside it. On a shared device, untick **Stay unlocked in this browser**, or tap **Cafe → Lock this browser** when you're done. The token lasts up to a year; when it runs out, the page asks for a new one. Lost your phone? Delete the token at [github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens) and it stops working straight away.
 
 If you fork or rename the repository, change `menu-repo` near the top of `edit.html`.
 

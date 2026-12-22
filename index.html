@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Only this site's own files may run or load here. The edit page keeps its GitHub
+       token in storage that this page shares, so both are locked down the same way. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Home Cafe</title>
   <meta name="description" content="Coffee and tea, made to order.">
   <meta name="theme-color" content="#5a3d27">

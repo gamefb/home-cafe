@@ -64,6 +64,9 @@ export class GitHubFile {
   }
 
   async #request(path, options = {}, token = this.token) {
+    if (token && !isSecureContext) {
+      throw new GitHubError('other', 'This page isn’t on a secure connection, so the token wasn’t sent.');
+    }
     let res;
     try {
       res = await fetch(`https://api.github.com/repos/${this.repo}${path && `/${path}`}`, {

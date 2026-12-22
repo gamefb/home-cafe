@@ -40,6 +40,7 @@ addEventListener('hashchange', () => {
 start();
 
 async function start() {
+  if (!isSecureContext) return refuse();
   if (!github.token) return lock();
   try {
     await github.check();
@@ -48,6 +49,18 @@ async function start() {
     // GitHub can't be reached: let the owner edit. Publishing is checked again anyway.
   }
   await openEditor();
+}
+
+/** Without HTTPS, others on the network could read the token or change this page. Never ask for it. */
+function refuse() {
+  const secure = `https://${location.host}${location.pathname}`;
+  $('editor').replaceChildren(
+    h('div', { class: 'lock' }, [
+      h('h2', {}, 'This connection isn’t private'),
+      h('p', {}, 'Editing only works over HTTPS, so nobody on the same network can see your GitHub token.'),
+      h('p', {}, h('a', { href: secure }, 'Open the secure page')),
+    ])
+  );
 }
 
 /** The page starts here until GitHub confirms that this person can change the menu. */
